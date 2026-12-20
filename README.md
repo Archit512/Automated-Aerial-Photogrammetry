@@ -1,26 +1,27 @@
 # Automated Aerial Photogrammetry
 
 ## Project Overview
-Automated Aerial Photogrammetry is a project designed to perform multi-drone photogrammetry surveys using AirSim. The project includes two types of surveys:
-- **Angled Survey**: Captures images at an angle for detailed 3D reconstruction.
-- **Vertical Survey**: Captures top-down images for mapping and orthophoto generation.
+This project flies multiple simulated drones in AirSim to capture images for photogrammetry. It runs two types of survey:
+- **Angled survey**: five drones capture images at an angle for 3D reconstruction.
+- **Vertical survey**: two drones capture top-down images for mapping and orthophotos.
 
-The project is implemented in Python and leverages AirSim's API to control drones, capture images, and save them in structured directories.
+The Python scripts use AirSim's API to control the drones, capture the images and save them in a folder for each run.
 
 ---
 
 ## Features
 - Multi-drone support for simultaneous surveys.
 - Configurable flight parameters such as speed, height, and image spacing.
-- Separate directories for angled and vertical surveys.
-- Threaded execution for running multiple surveys concurrently.
+- Separate folders for angled and vertical images.
+- Angled and vertical surveys can run at the same time, in separate threads.
+- Survey areas for the angled and combined surveys are read from `survey_areas.csv`.
 
 ---
 
 ## Prerequisites
-1. **AirSim**: Ensure AirSim is installed and running. You can download it from the [AirSim GitHub repository](https://github.com/microsoft/AirSim).
+1. **AirSim**: Download it from the [AirSim GitHub repository](https://github.com/microsoft/AirSim).
 2. **Python**: Install Python 3.8 or later.
-3. **Dependencies**: Install the required Python packages using the following command:
+3. **Dependencies**: Install the required Python packages:
    ```bash
    pip install -r requirements.txt
    ```
@@ -28,109 +29,43 @@ The project is implemented in Python and leverages AirSim's API to control drone
 ---
 
 ## Setting Up AirSimNH
-AirSimNH is a pre-configured environment for running the photogrammetry surveys. Follow these steps to set it up:
+AirSimNH is the pre-built environment the surveys fly in. The copy in this repository leaves out the `.exe` and other large binaries, so download the full environment from the [AirSim releases page](https://github.com/microsoft/AirSim/releases).
 
-1. **Download AirSimNH**:
-   - Clone or download the AirSimNH environment.
+1. Copy this repository's `settings.json` to `Documents\AirSim\settings.json`. It defines the seven drones the scripts use.
+2. Run `AirSimNH.exe` from the `WindowsNoEditor` folder. If it was already open, restart it to load the new settings.
+3. Check that Python can connect:
+   ```bash
+   python test_connection.py
+   ```
 
-2. **Launch AirSimNH**:
-   - Navigate to the `WindowsNoEditor` folder.
-   - Run the `AirSimNH.exe` file to launch the environment.
-
-3. **Verify Connection**:
-   - Use the `test_connection.py` script to ensure the Python client can connect to AirSim.
-   - Run the script:
-     ```bash
-     python test_connection.py
-     ```
-
----
-
-## Changing `settings.json`
-The `settings.json` file in the AirSim directory configures the simulation environment. To modify it:
-
-1. **Locate the File**:
-   - The file is typically located in `Documents\AirSim\settings.json`.
-
-2. **Edit the File**:
-   - Open the file in a text editor.
-   - Example configuration:
-     ```json
-     {
-       "SettingsVersion": 1.2,
-       "SimMode": "Multirotor",
-       "Vehicles": {
-         "Drone1": {
-           "VehicleType": "SimpleFlight"
-         },
-         "Drone2": {
-           "VehicleType": "SimpleFlight"
-         }
-       }
-     }
-     ```
-
-3. **Save and Restart**:
-   - Save the changes and restart AirSimNH to apply the new settings.
-
-### Editing or Copying `settings.json`
-
-A `settings.json` file has been included in this folder. To use it:
-
-1. **Edit the File**:
-   - Open the `settings.json` file in this folder.
-   - Modify the configuration as needed (e.g., add or adjust vehicles).
-
-2. **Copy the File**:
-   - Copy the `settings.json` file to the `Documents\AirSim` directory.
-
-3. **Restart AirSim**:
-   - Restart the AirSim simulation to apply the new settings.
-
----
-
-### Note on Editing `settings.json`
-
-If you edit the `settings.json` file to add or modify vehicles, you may need to update the code in the scripts to reflect these changes. For example:
-
-1. **Update Vehicle Names**:
-   - Ensure the `vehicle_names` list in the scripts matches the names of the vehicles in `settings.json`.
-
-2. **Adjust Parameters**:
-   - Update flight heights, camera angles, or other parameters to align with the new vehicle configurations.
-
-3. **Test the Changes**:
-   - Run the `test_connection.py` script to verify that the updated vehicles can connect to AirSim.
-
-Always test your changes to ensure compatibility between the `settings.json` file and the scripts.
+### Changing the Drones
+If you add or rename vehicles in `settings.json`, update the drone names in the survey scripts to match, along with the flight heights and camera angles. Then run `test_connection.py` again.
 
 ---
 
 ## Running the Surveys
-1. **Angled Survey**:
-   - Run the `AngledSurvey.py` script to perform an angled survey.
-   ```bash
-   python AngledSurvey.py
-   ```
+Angled survey of every area in `survey_areas.csv`:
+```bash
+python AngledSurvey.py
+```
 
-2. **Vertical Survey**:
-   - Run the `VerticalSurvey.py` script to perform a vertical survey.
-   ```bash
-   python VerticalSurvey.py
-   ```
+Vertical survey of the area set in the script:
+```bash
+python VerticalSurvey.py
+```
 
-3. **Combined Survey**:
-   - Run the `CombinedSurvey.py` script to perform both surveys simultaneously.
-   ```bash
-   python CombinedSurvey.py
-   ```
+Both surveys at the same time:
+```bash
+python CombinedSurvey.py
+```
 
 ---
 
-## Directory Structure
-- **AngledSurvey**: Contains images and logs for angled surveys.
-- **VerticalSurvey**: Contains images and logs for vertical surveys.
-- **WindowsNoEditor**: Contains the AirSimNH environment.
+## Output
+Each run creates a timestamped folder:
+- `AngledSurvey.py`: `AngledSurveyRun_<date>_<time>/Area_001/`, with one folder per area
+- `VerticalSurvey.py`: `VerticalSurvey_<date>_<time>/`
+- `CombinedSurvey.py`: `Survey_<date>_<time>/`, with angled and vertical images in separate folders
 
 ---
 
@@ -146,4 +81,4 @@ Always test your changes to ensure compatibility between the `settings.json` fil
 ---
 
 ## License
-This project is licensed under the MIT License. See the LICENSE file for details.
+This project is licensed under the MIT License.
